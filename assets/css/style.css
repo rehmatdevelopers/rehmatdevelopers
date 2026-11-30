@@ -364,7 +364,7 @@ h4{font-size:1rem;letter-spacing:-.01em}
 .team-card .role{color:var(--blue);font-weight:600;font-size:.92rem;margin:2px 0 12px;line-height:1.5}
 .team-card p{font-size:.94rem}
 @media(max-width:1020px){.team-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.team-card{grid-template-columns:1fr}.team-card .ph{min-height:0;aspect-ratio:4/3.4}}
+@media(max-width:560px){.team-card{grid-template-columns:1fr}.team-card .ph{min-height:0;aspect-ratio:5/5.5}}
 .team-note{margin-top:22px;font-size:.92rem;color:var(--muted)}
 
 /* Process */
