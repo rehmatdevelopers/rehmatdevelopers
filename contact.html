@@ -34,14 +34,18 @@
 <div class="btn-row" style="margin-top:20px"><a class="btn btn--wa" href="https://wa.me/923284461097?text=Hi%20Rehmat%20Developers!%20I%20want%20to%20discuss%20a%20project." target="_blank" rel="noopener"><span data-icon="whatsapp"></span> Chat on WhatsApp</a><a class="btn btn--ghost" href="mailto:rehmat.developers022@gmail.com"><span data-icon="mail"></span> Send an email</a></div>
 </div>
 <div class="card form-card"><h2 style="font-size:1.5rem;margin-bottom:8px">Send an inquiry</h2><p style="color:var(--muted);margin-bottom:22px">Fill in the form and send it by email or WhatsApp. Fields marked * are required.</p>
-<form id="contact-form" novalidate>
-<div class="two"><div class="field"><label for="name">Your name <i>*</i></label><input id="name" autocomplete="name" data-v="required" data-min="2"><span class="msg" role="alert"></span></div>
-<div class="field"><label for="email">Email address <i>*</i></label><input id="email" type="email" autocomplete="email" data-v="required,email"><span class="msg" role="alert"></span></div></div>
-<div class="two"><div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" type="tel" autocomplete="tel" data-v="phone"><span class="msg" role="alert"></span></div>
-<div class="field"><label for="service">Interested in <i>*</i></label><select id="service" data-v="required"><option value="">Select a plan or service</option>
-<optgroup label="Packages"><option value="starter">Starter Web Plan ($299)</option><option value="professional">Professional Plan ($799)</option><option value="enterprise">Enterprise / E-Commerce ($2,499)</option><option value="custom">Custom project</option></optgroup>
+<form id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+<input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+<input type="hidden" name="subject" value="New Inquiry — Rehmat Developers">
+<input type="hidden" name="from_name" value="Rehmat Developers Website">
+<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+<div class="two"><div class="field"><label for="name">Your name <i>*</i></label><input id="name" name="name" autocomplete="name" data-v="required" data-min="2"><span class="msg" role="alert"></span></div>
+<div class="field"><label for="email">Email address <i>*</i></label><input id="email" name="email" type="email" autocomplete="email" data-v="required,email"><span class="msg" role="alert"></span></div></div>
+<div class="two"><div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" data-v="phone"><span class="msg" role="alert"></span></div>
+<div class="field"><label for="service">Interested in <i>*</i></label><select id="service" name="service" data-v="required"><option value="">Select a plan or service</option>
+<optgroup label="Packages"><option value="starter">Starter Web Plan ($149)</option><option value="professional">Professional Plan ($399)</option><option value="enterprise">Enterprise / E-Commerce ($899)</option><option value="custom">Custom project</option></optgroup>
 <optgroup label="Services"><option value="custom-web">Custom Web Development</option><option value="full-stack">Full-Stack Web Applications</option><option value="ecommerce">E-Commerce Solutions</option><option value="ui-ux">UI/UX Design</option><option value="landing-pages">Landing Page Design</option><option value="responsive">Responsive &amp; Mobile Design</option><option value="wordpress">WordPress Development</option><option value="seo">SEO &amp; Digital Marketing</option><option value="maintenance">Maintenance &amp; Support</option></optgroup></select><span class="msg" role="alert"></span></div></div>
-<div class="field"><label for="message">Project details <i>*</i></label><textarea id="message" data-v="required" data-min="15" placeholder="Tell us about your business, goals and any deadlines."></textarea><span class="msg" role="alert"></span></div>
+<div class="field"><label for="message">Project details <i>*</i></label><textarea id="message" name="message" data-v="required" data-min="15" placeholder="Tell us about your business, goals and any deadlines."></textarea><span class="msg" role="alert"></span></div>
 <div class="btn-row"><button class="btn btn--primary" type="submit" data-via="email"><span data-icon="send"></span> Send by email</button><button class="btn btn--wa" type="submit" data-via="wa"><span data-icon="whatsapp"></span> Send on WhatsApp</button></div>
 <div class="alert" role="status"></div></form></div></div></section>
 <div class="map"><iframe title="Map of Raja Jang, Kasur, Punjab, Pakistan" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Raja+Jang,+Kasur,+Punjab,+Pakistan&amp;output=embed"></iframe></div>
@@ -51,5 +55,73 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/components.js"></script>
 <script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('contact-form');
+  const alertBox = form ? form.querySelector('.alert') : null;
+  if (!form || !alertBox) return;
+
+  let clickedVia = 'email';
+  form.querySelectorAll('button[type="submit"][data-via]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      clickedVia = btn.getAttribute('data-via') || 'email';
+    });
+  });
+
+  function showStatus(type, text) {
+    alertBox.textContent = text;
+    alertBox.className = 'alert is-open alert--' + type;
+    alertBox.style.display = 'block';
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const nameVal = (document.getElementById('name').value || '').trim();
+    const emailVal = (document.getElementById('email').value || '').trim();
+    const phoneVal = (document.getElementById('phone').value || '').trim();
+    const serviceVal = (document.getElementById('service').value || '').trim();
+    const msgVal = (document.getElementById('message').value || '').trim();
+
+    if (nameVal.length < 2 || !emailVal.includes('@') || !serviceVal || msgVal.length < 15) {
+      showStatus('error', 'Please fill all required fields (name, valid email, service, and at least 15 characters in message).');
+      return;
+    }
+
+    if (clickedVia === 'wa') {
+      const waText = encodeURIComponent(
+        'Name: ' + nameVal + '\nEmail: ' + emailVal + '\nPhone: ' + (phoneVal || 'N/A') + '\nService: ' + serviceVal + '\nMessage: ' + msgVal
+      );
+      window.open('https://wa.me/923284461097?text=' + waText, '_blank', 'noopener');
+      showStatus('success', 'WhatsApp chat opened with your inquiry details.');
+      return;
+    }
+
+    const submitBtns = form.querySelectorAll('button[type="submit"]');
+    submitBtns.forEach(function (b) { b.disabled = true; });
+    showStatus('info', 'Sending your email to rehmat.developers022@gmail.com...');
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (data.success) {
+        showStatus('success', 'Email sent successfully! We will reply within 24 hours.');
+        form.reset();
+      } else {
+        throw new Error(data.message || 'Send failed');
+      }
+    } catch (err) {
+      showStatus('error', 'Could not send email automatically. Please email rehmat.developers022@gmail.com or message on WhatsApp.');
+    } finally {
+      submitBtns.forEach(function (b) { b.disabled = false; });
+    }
+  });
+});
+</script>
 </body>
 </html>
