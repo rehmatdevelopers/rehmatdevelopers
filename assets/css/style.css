@@ -354,7 +354,7 @@ h4{font-size:1rem;letter-spacing:-.01em}
 .founder p{color:var(--on-navy)}
 .founder p+p{margin-top:14px}
 .founder .btn{margin-top:26px;align-self:flex-start}
-@media(max-width:820px){.founder{grid-template-columns:1fr}.founder .ph{min-height:320px}}
+@media(max-width:820px){.founder{grid-template-columns:1fr}.founder .ph{min-height:420px}}
 .avatar{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--navy-3),var(--blue-d));color:#fff;font-weight:800;font-size:3rem;letter-spacing:-.04em}
 .team-grid{grid-template-columns:repeat(2,1fr)}
 .team-card{padding:0;overflow:hidden;border-radius:22px;display:grid;grid-template-columns:230px 1fr}
