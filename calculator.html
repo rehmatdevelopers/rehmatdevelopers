@@ -612,6 +612,10 @@ document.addEventListener('DOMContentLoaded', function () {
       '• Estimated Cost: $' + totalUsd.toLocaleString('en-US') + ' (PKR ' + totalPkr.toLocaleString('en-US') + ')'
     ].join('\n');
 
+    try {
+      localStorage.setItem('rd_latest_quote', quoteText);
+    } catch (e) {}
+
     waBtn.href = 'https://wa.me/923284461097?text=' + encodeURIComponent(quoteText);
     emailBtn.href = 'contact.html?quote=' + encodeURIComponent(quoteText);
   }
