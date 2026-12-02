@@ -595,21 +595,19 @@ document.addEventListener('DOMContentLoaded', function () {
     breakdownList.innerHTML = itemsHtml;
 
     // Build WhatsApp message
-    const addonSummary = selectedAddons.length ? selectedAddons.map(function (a) { return a.name; }).join(', ') : 'None';
-    const quoteText =
-      'Hi Rehmat Developers! I generated a project estimate on your website:
-' +
-      '• Project Type: ' + typeName + '
-' +
-      '• Pages: ' + pages + '
-' +
-      '• Design: ' + designName + '
-' +
-      '• Add-ons: ' + addonSummary + '
-' +
-      '• Timeline: ' + timelineName + '
-' +
-      '• Estimated Cost: $' + totalUsd.toLocaleString('en-US') + ' (PKR ' + totalPkr.toLocaleString('en-US') + ')';
+    const addonSummary = selectedAddons.length
+      ? selectedAddons.map(function (a) { return a.name; }).join(', ')
+      : 'None';
+
+    const quoteText = [
+      'Hi Rehmat Developers! I generated a project estimate on your website:',
+      '• Project Type: ' + typeName,
+      '• Pages: ' + pages,
+      '• Design: ' + designName,
+      '• Add-ons: ' + addonSummary,
+      '• Timeline: ' + timelineName,
+      '• Estimated Cost: $' + totalUsd.toLocaleString('en-US') + ' (PKR ' + totalPkr.toLocaleString('en-US') + ')'
+    ].join('\n');
 
     waBtn.href = 'https://wa.me/923284461097?text=' + encodeURIComponent(quoteText);
     emailBtn.href = 'contact.html?quote=' + encodeURIComponent(quoteText);
