@@ -1,8 +1,3 @@
-
-
-
-HTML icon
-contact
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -267,180 +262,181 @@ contact
 <script src="assets/js/components.js"></script>
 <script src="assets/js/main.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const form = document.getElementById('contact-form');
-  const alertBox = form ? form.querySelector('.alert') : null;
-  const serviceSelect = document.getElementById('service');
-  const messageBox = document.getElementById('message');
-  const quoteBanner = document.getElementById('quote-banner');
-  const quotePreview = document.getElementById('quote-preview-text');
-  const quoteHidden = document.getElementById('attached-quote-input');
-  const clearQuoteBtn = document.getElementById('clear-quote-btn');
-  const calcPromptBar = document.getElementById('calc-prompt-bar');
-  const directWaBtn = document.getElementById('direct-wa-btn');
+(function () {
+  function initContactAndQuote() {
+    const form = document.getElementById('contact-form');
+    const alertBox = form ? form.querySelector('.alert') : null;
+    const serviceSelect = document.getElementById('service');
+    const messageBox = document.getElementById('message');
+    const quoteBanner = document.getElementById('quote-banner');
+    const quotePreview = document.getElementById('quote-preview-text');
+    const quoteHidden = document.getElementById('attached-quote-input');
+    const clearQuoteBtn = document.getElementById('clear-quote-btn');
+    const calcPromptBar = document.getElementById('calc-prompt-bar');
+    const directWaBtn = document.getElementById('direct-wa-btn');
 
-  if (!form || !alertBox) return;
+    if (!form || !alertBox) return;
 
-  let attachedQuote = '';
+    let attachedQuote = '';
 
-  function applyCalculatorQuote(rawQuote) {
-    if (!rawQuote || !rawQuote.trim()) return;
-    attachedQuote = rawQuote.trim();
-    quotePreview.textContent = attachedQuote;
-    quoteHidden.value = attachedQuote;
-    quoteBanner.classList.add('is-visible');
-    if (calcPromptBar) calcPromptBar.style.display = 'none';
+    function applyCalculatorQuote(rawQuote) {
+      if (!rawQuote || !rawQuote.trim()) return;
+      attachedQuote = rawQuote.trim();
 
-    // Auto-select matching Project Type in dropdown if present in quote text
-    const typeMatch = attachedQuote.match(/Project Type:\s*(.+)/i);
-    if (typeMatch && typeMatch[1] && serviceSelect) {
-      const targetType = typeMatch[1].trim().toLowerCase();
-      for (let i = 0; i < serviceSelect.options.length; i++) {
-        if (serviceSelect.options[i].value.toLowerCase() === targetType) {
-          serviceSelect.selectedIndex = i;
-          break;
+      if (quotePreview) quotePreview.textContent = attachedQuote;
+      if (quoteHidden) quoteHidden.value = attachedQuote;
+      if (quoteBanner) quoteBanner.classList.add('is-visible');
+      if (calcPromptBar) calcPromptBar.style.display = 'none';
+
+      const typeMatch = attachedQuote.match(/Project Type:\s*(.+)/i);
+      if (typeMatch && typeMatch[1] && serviceSelect) {
+        const targetType = typeMatch[1].trim().toLowerCase();
+        for (let i = 0; i < serviceSelect.options.length; i++) {
+          const optVal = serviceSelect.options[i].value.toLowerCase();
+          const optTxt = serviceSelect.options[i].text.toLowerCase();
+          if (optVal === targetType || optTxt.includes(targetType)) {
+            serviceSelect.selectedIndex = i;
+            break;
+          }
         }
       }
-    }
 
-    // Pre-fill message textarea if empty so user can easily review or send
-    if (messageBox && !messageBox.value.trim()) {
-      messageBox.value = 'Please review my project requirements and estimated quote:
-
-' + attachedQuote;
-    }
-
-    // Also update sidebar direct WhatsApp link with the quote
-    if (directWaBtn) {
-      directWaBtn.href = 'https://wa.me/923284461097?text=' + encodeURIComponent(attachedQuote);
-    }
-  }
-
-  // 1. Check URL query parameter (?quote=...) first, then fallback to localStorage
-  const params = new URLSearchParams(window.location.search);
-  const urlQuote = params.get('quote');
-  let savedQuote = '';
-  try {
-    savedQuote = localStorage.getItem('rd_latest_quote') || '';
-  } catch (e) {}
-
-  if (urlQuote) {
-    applyCalculatorQuote(urlQuote);
-    try { localStorage.setItem('rd_latest_quote', urlQuote); } catch (e) {}
-  } else if (savedQuote) {
-    applyCalculatorQuote(savedQuote);
-  }
-
-  // Allow user to remove attached estimate if they want a fresh inquiry
-  if (clearQuoteBtn) {
-    clearQuoteBtn.addEventListener('click', function () {
-      attachedQuote = '';
-      quoteHidden.value = 'No calculator estimate attached';
-      quoteBanner.classList.remove('is-visible');
-      if (calcPromptBar) calcPromptBar.style.display = 'flex';
-      try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
-      if (messageBox && messageBox.value.includes('Please review my project requirements and estimated quote:')) {
-        messageBox.value = '';
+      if (messageBox) {
+        const prefix = 'Please review my project details and calculated estimate:\n\n';
+        if (!messageBox.value.includes(attachedQuote)) {
+          messageBox.value = messageBox.value.trim()
+            ? messageBox.value.trim() + '\n\n' + attachedQuote
+            : prefix + attachedQuote;
+        }
       }
-    });
-  }
 
-  // Track which submit button was clicked (Email vs WhatsApp)
-  let clickedVia = 'email';
-  form.querySelectorAll('button[type="submit"][data-via]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      clickedVia = btn.getAttribute('data-via') || 'email';
-    });
-  });
-
-  function showStatus(type, text) {
-    alertBox.textContent = text;
-    alertBox.className = 'alert is-open alert--' + type;
-    alertBox.style.display = 'block';
-  }
-
-  form.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const nameVal = (document.getElementById('name')?.value || '').trim();
-    const emailVal = (document.getElementById('email')?.value || '').trim();
-    const phoneVal = (document.getElementById('phone')?.value || '').trim();
-    const serviceVal = (serviceSelect?.value || '').trim();
-    const msgVal = (messageBox?.value || '').trim();
-
-    if (nameVal.length < 2 || !emailVal.includes('@') || !serviceVal || msgVal.length < 10) {
-      showStatus('error', 'Please enter your name, valid email, project/service type, and project details (min 10 characters).');
-      return;
+      if (directWaBtn) {
+        directWaBtn.href = 'https://wa.me/923284461097?text=' + encodeURIComponent(attachedQuote);
+      }
     }
 
-    // Build complete formatted message including calculator estimate if not already inside msgVal
-    const fullDetailsForShare = attachedQuote && !msgVal.includes(attachedQuote)
-      ? msgVal + '
-
---- Calculator Estimate ---
-' + attachedQuote
-      : msgVal;
-
-    // WHATSAPP SUBMISSION
-    if (clickedVia === 'wa') {
-      const waLines = [
-        'Hi Rehmat Developers! New Project Inquiry:',
-        '• Name: ' + nameVal,
-        '• Email: ' + emailVal,
-        '• Phone: ' + (phoneVal || 'Not provided'),
-        '• Service: ' + serviceVal,
-        '',
-        fullDetailsForShare
-      ].join('
-');
-
-      window.open('https://wa.me/923284461097?text=' + encodeURIComponent(waLines), '_blank', 'noopener');
-      showStatus('success', 'WhatsApp opened with your complete project details and cost estimate!');
-      return;
-    }
-
-    // EMAIL SUBMISSION VIA FORMSUBMIT (UNLIMITED FREE)
-    const submitBtns = form.querySelectorAll('button[type="submit"]');
-    submitBtns.forEach(function (b) { b.disabled = true; });
-    showStatus('info', 'Sending your inquiry & estimate to rehmat.developers022@gmail.com...');
-
+    const params = new URLSearchParams(window.location.search);
+    const urlQuote = params.get('quote');
+    let savedQuote = '';
     try {
-      const res = await fetch('https://formsubmit.co/ajax/rehmat.developers022@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          name: nameVal,
-          email: emailVal,
-          phone: phoneVal || 'Not provided',
-          service: serviceVal,
-          calculated_estimate: attachedQuote || 'None',
-          message: fullDetailsForShare,
-          _subject: 'New Project Inquiry (' + serviceVal + ') — ' + nameVal,
-          _template: 'table',
-          _captcha: 'false'
-        })
-      });
+      savedQuote = localStorage.getItem('rd_latest_quote') || '';
+    } catch (e) {}
 
-      const data = await res.json();
-      if (res.ok && (data.success === 'true' || data.success === true)) {
-        showStatus('success', 'Inquiry & estimate sent successfully! We will reply within 24 hours.');
-        form.reset();
-        try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
-      } else {
-        showStatus('error', data.message || 'First-time setup: Please check rehmat.developers022@gmail.com and click "Activate Form" from FormSubmit.');
-      }
-    } catch (err) {
-      showStatus('error', 'Network error while sending email. Please use the "Send on WhatsApp" button right beside it.');
-    } finally {
-      submitBtns.forEach(function (b) { b.disabled = false; });
+    if (urlQuote && urlQuote.trim()) {
+      applyCalculatorQuote(urlQuote);
+      try { localStorage.setItem('rd_latest_quote', urlQuote.trim()); } catch (e) {}
+    } else if (savedQuote && savedQuote.trim()) {
+      applyCalculatorQuote(savedQuote);
     }
-  });
-});
+
+    if (clearQuoteBtn) {
+      clearQuoteBtn.addEventListener('click', function () {
+        attachedQuote = '';
+        if (quoteHidden) quoteHidden.value = 'No calculator estimate attached';
+        if (quoteBanner) quoteBanner.classList.remove('is-visible');
+        if (calcPromptBar) calcPromptBar.style.display = 'flex';
+        try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
+        if (messageBox) messageBox.value = '';
+      });
+    }
+
+    let clickedVia = 'email';
+    form.querySelectorAll('button[type="submit"][data-via]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        clickedVia = btn.getAttribute('data-via') || 'email';
+      });
+    });
+
+    function showStatus(type, text) {
+      alertBox.textContent = text;
+      alertBox.className = 'alert is-open alert--' + type;
+      alertBox.style.display = 'block';
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const nameVal = (document.getElementById('name')?.value || '').trim();
+      const emailVal = (document.getElementById('email')?.value || '').trim();
+      const phoneVal = (document.getElementById('phone')?.value || '').trim();
+      const serviceVal = (serviceSelect?.value || '').trim();
+      const msgVal = (messageBox?.value || '').trim();
+
+      if (nameVal.length < 2 || !emailVal.includes('@') || !serviceVal || msgVal.length < 10) {
+        showStatus('error', 'Please fill your name, valid email, service type, and project details (at least 10 characters).');
+        return;
+      }
+
+      const fullDetailsForShare = attachedQuote && !msgVal.includes(attachedQuote)
+        ? msgVal + '\n\n--- Calculator Estimate ---\n' + attachedQuote
+        : msgVal;
+
+      if (clickedVia === 'wa') {
+        const waText = [
+          'Hi Rehmat Developers! New Project Inquiry:',
+          '• Name: ' + nameVal,
+          '• Email: ' + emailVal,
+          '• Phone: ' + (phoneVal || 'Not provided'),
+          '• Service: ' + serviceVal,
+          '',
+          fullDetailsForShare
+        ].join('\n');
+
+        window.open('https://wa.me/923284461097?text=' + encodeURIComponent(waText), '_blank', 'noopener');
+        showStatus('success', 'WhatsApp opened with your details and cost estimate!');
+        return;
+      }
+
+      const submitBtns = form.querySelectorAll('button[type="submit"]');
+      submitBtns.forEach(function (b) { b.disabled = true; });
+      showStatus('info', 'Sending your inquiry & cost estimate to rehmat.developers022@gmail.com...');
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/rehmat.developers022@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            name: nameVal,
+            email: emailVal,
+            phone: phoneVal || 'Not provided',
+            service: serviceVal,
+            calculated_estimate: attachedQuote || 'None',
+            message: fullDetailsForShare,
+            _subject: 'New Quote Inquiry (' + serviceVal + ') — ' + nameVal,
+            _template: 'table',
+            _captcha: 'false'
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && (data.success === 'true' || data.success === true)) {
+          showStatus('success', 'Email sent successfully! We will reply within 24 hours.');
+          form.reset();
+          attachedQuote = '';
+          if (quoteBanner) quoteBanner.classList.remove('is-visible');
+          try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
+        } else {
+          showStatus('error', data.message || 'Please check rehmat.developers022@gmail.com and click "Activate Form" from FormSubmit.');
+        }
+      } catch (err) {
+        showStatus('error', 'Could not send email automatically. Please click "Send on WhatsApp" next to it.');
+      } finally {
+        submitBtns.forEach(function (b) { b.disabled = false; });
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initContactAndQuote);
+  } else {
+    initContactAndQuote();
+  }
+  window.addEventListener('load', initContactAndQuote);
+})();
 </script>
 </body>
 </html>
-Analysing
