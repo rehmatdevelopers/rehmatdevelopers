@@ -1,0 +1,643 @@
+
+
+
+HTML icon
+calculator
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Cost Calculator (USD & PKR) | Rehmat Developers</title>
+<meta name="description" content="Calculate an instant website or web application cost estimate in both USD ($) and PKR (Rs) with Rehmat Developers' interactive project pricing calculator.">
+<meta name="keywords" content="website cost calculator Pakistan, web development price estimator USD PKR, Rehmat Developers pricing calculator, ecommerce website cost Pakistan">
+<meta name="theme-color" content="#101B35">
+<meta property="og:title" content="Project Cost Calculator (USD & PKR) | Rehmat Developers">
+<meta property="og:description" content="Select your project type, pages, features, and timeline to get an instant transparent cost estimate in USD and PKR.">
+<meta property="og:type" content="website">
+<link rel="icon" href="images/logo.png" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .calc-layout {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .calc-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  .calc-panel {
+    background: rgba(16, 27, 53, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+  .calc-step {
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .calc-step:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .calc-step-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #ffffff;
+  }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00f0ff, #7c3aed);
+    color: #060b19;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 600px) {
+    .option-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .opt-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 15px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .opt-card:hover {
+    border-color: rgba(0, 240, 255, 0.5);
+    background: rgba(0, 240, 255, 0.05);
+  }
+  .opt-card.is-selected {
+    border-color: #00f0ff;
+    background: rgba(0, 240, 255, 0.11);
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.18);
+  }
+  .opt-card input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .opt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .opt-name {
+    font-weight: 600;
+    font-size: 0.96rem;
+    color: #f8fafc;
+  }
+  .opt-price {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: #00f0ff;
+    white-space: nowrap;
+  }
+  .opt-desc {
+    font-size: 0.82rem;
+    color: var(--muted, #94a3b8);
+    line-height: 1.4;
+  }
+  .slider-wrap {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .slider-val {
+    color: #00f0ff;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  input[type="range"].calc-range {
+    width: 100%;
+    accent-color: #00f0ff;
+    cursor: pointer;
+  }
+  .summary-sticky {
+    position: sticky;
+    top: 96px;
+    border-color: rgba(124, 58, 237, 0.45);
+    box-shadow: 0 16px 40px rgba(0, 240, 255, 0.08);
+  }
+  .price-box {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(124, 58, 237, 0.16));
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .price-usd {
+    font-size: 2.35rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .price-pkr {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #00f0ff;
+    margin-top: 6px;
+  }
+  .rate-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+    font-size: 0.84rem;
+    color: var(--muted, #94a3b8);
+  }
+  .rate-bar input {
+    width: 84px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    background: rgba(10, 18, 36, 0.85);
+    color: #ffffff;
+    font-weight: 600;
+    text-align: right;
+  }
+  .breakdown-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px 0;
+    font-size: 0.9rem;
+  }
+  .breakdown-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+  }
+  .breakdown-list li span:last-child {
+    font-weight: 600;
+    color: #00f0ff;
+    white-space: nowrap;
+  }
+  .summary-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    color: var(--muted, #94a3b8);
+    margin-bottom: 18px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .calc-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .calc-note {
+    font-size: 0.78rem;
+    color: var(--muted, #94a3b8);
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<noscript><div class="noscript">JavaScript is required to run the interactive price calculator. Contact us at rehmat.developers022@gmail.com or +92 328 4461097.</div></noscript>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Price Calculator</span>
+      </nav>
+      <h1>Project Cost Calculator</h1>
+      <p>Select your website type, pages, UI/UX level, features, and delivery timeline to get an instant cost estimate in both <strong>USD ($)</strong> and <strong>PKR (Rs)</strong>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container calc-layout">
+      <!-- LEFT: CONFIGURATION OPTIONS -->
+      <div class="calc-panel">
+
+        <!-- STEP 1: PROJECT TYPE -->
+        <div class="calc-step">
+          <div class="calc-step-title"><span class="step-badge">1</span> Choose Project Type</div>
+          <div class="option-grid" id="project-type-grid">
+            <label class="opt-card is-selected">
+              <input type="radio" name="projectType" value="Landing Page" data-usd="99" checked>
+              <div class="opt-top">
+                <span class="opt-name">Landing Page / Portfolio</span>
+                <span class="opt-price">$99</span>
+              </div>
+              <span class="opt-desc">High-converting single-page site for personal brands, startups, or ads.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="radio" name="projectType" value="Business Website" data-usd="149">
+              <div class="opt-top">
+                <span class="opt-name">Business / Company Website</span>
+                <span class="opt-price">$149</span>
+              </div>
+              <span class="opt-desc">Multi-page corporate website with services, portfolio, and inquiry forms.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="radio" name="projectType" value="WordPress Website" data-usd="199">
+              <div class="opt-top">
+                <span class="opt-name">WordPress / CMS Website</span>
+                <span class="opt-price">$199</span>
+              </div>
+              <span class="opt-desc">Easy-to-manage dashboard so you can edit text, blogs, and images yourself.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="radio" name="projectType" value="E-Commerce Store" data-usd="399">
+              <div class="opt-top">
+                <span class="opt-name">E-Commerce Online Store</span>
+                <span class="opt-price">$399</span>
+              </div>
+              <span class="opt-desc">Product catalog, cart, checkout, order management & COD/online payments.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="radio" name="projectType" value="Custom Web Application" data-usd="699">
+              <div class="opt-top">
+                <span class="opt-name">Custom Full-Stack Web App</span>
+                <span class="opt-price">$699</span>
+              </div>
+              <span class="opt-desc">Custom SaaS, booking portal, or management system with database & auth.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="radio" name="projectType" value="UI/UX Design Only" data-usd="79">
+              <div class="opt-top">
+                <span class="opt-name">UI/UX Design (Figma)</span>
+                <span class="opt-price">$79</span>
+              </div>
+              <span class="opt-desc">Complete modern wireframes and high-fidelity responsive UI screens.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- STEP 2: NUMBER OF PAGES -->
+        <div class="calc-step">
+          <div class="calc-step-title"><span class="step-badge">2</span> Number of Pages / Screens</div>
+          <div class="slider-wrap">
+            <div class="slider-header">
+              <span>Total Pages Included (First 3 pages free)</span>
+              <span class="slider-val"><span id="pages-count">5</span> Pages (+$<span id="pages-cost">30</span>)</span>
+            </div>
+            <input type="range" id="pages-slider" class="calc-range" min="1" max="25" value="5">
+            <p class="opt-desc" style="margin-top:8px;">$15 USD per extra page beyond 3 pages.</p>
+          </div>
+        </div>
+
+        <!-- STEP 3: DESIGN & UI LEVEL -->
+        <div class="calc-step">
+          <div class="calc-step-title"><span class="step-badge">3</span> Design &amp; Visual Quality</div>
+          <div class="option-grid">
+            <label class="opt-card is-selected">
+              <input type="radio" name="designLevel" value="Clean Modern UI" data-usd="0" checked>
+              <div class="opt-top">
+                <span class="opt-name">Clean Standard UI</span>
+                <span class="opt-price">Included</span>
+              </div>
+              <span class="opt-desc">Responsive mobile-first layout with clean typography and colors.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="radio" name="designLevel" value="Premium Neon / Glassmorphism UI" data-usd="60">
+              <div class="opt-top">
+                <span class="opt-name">Premium Custom UI + Animations</span>
+                <span class="opt-price">+$60</span>
+              </div>
+              <span class="opt-desc">Bespoke glassmorphism, micro-interactions, and custom graphics.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- STEP 4: EXTRA FEATURES -->
+        <div class="calc-step">
+          <div class="calc-step-title"><span class="step-badge">4</span> Add-On Features &amp; Integrations</div>
+          <div class="option-grid" id="addons-grid">
+            <label class="opt-card">
+              <input type="checkbox" name="addon" value="Payment Gateway (JazzCash / EasyPaisa / Card)" data-usd="75">
+              <div class="opt-top">
+                <span class="opt-name">Payment Gateway Integration</span>
+                <span class="opt-price">+$75</span>
+              </div>
+              <span class="opt-desc">JazzCash, EasyPaisa, Stripe, or bank card checkout integration.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="checkbox" name="addon" value="Admin Dashboard & Analytics" data-usd="90">
+              <div class="opt-top">
+                <span class="opt-name">Admin Control Panel</span>
+                <span class="opt-price">+$90</span>
+              </div>
+              <span class="opt-desc">Manage orders, products, users, or reviews from a secure dashboard.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="checkbox" name="addon" value="User Login & Authentication" data-usd="50">
+              <div class="opt-top">
+                <span class="opt-name">User Sign-Up / Login System</span>
+                <span class="opt-price">+$50</span>
+              </div>
+              <span class="opt-desc">Customer accounts, password reset, and role-based access.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="checkbox" name="addon" value="On-Page SEO & Speed Optimization" data-usd="45">
+              <div class="opt-top">
+                <span class="opt-name">On-Page SEO &amp; Speed Boost</span>
+                <span class="opt-price">+$45</span>
+              </div>
+              <span class="opt-desc">Meta tags, schema markup, sitemap, and 90+ PageSpeed optimization.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="checkbox" name="addon" value="WhatsApp Chat & Lead Forms" data-usd="20">
+              <div class="opt-top">
+                <span class="opt-name">WhatsApp &amp; Email Lead Automation</span>
+                <span class="opt-price">+$20</span>
+              </div>
+              <span class="opt-desc">Instant WhatsApp booking button and automated email inquiry routing.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="checkbox" name="addon" value="Content Writing & Copywriting" data-usd="40">
+              <div class="opt-top">
+                <span class="opt-name">Professional Website Copywriting</span>
+                <span class="opt-price">+$40</span>
+              </div>
+              <span class="opt-desc">Persuasive, SEO-friendly English content written for all pages.</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="checkbox" name="addon" value="Domain & Hosting Deployment" data-usd="25">
+              <div class="opt-top">
+                <span class="opt-name">Domain, SSL &amp; Live Setup</span>
+                <span class="opt-price">+$25</span>
+              </div>
+              <span class="opt-desc">Full live deployment with free SSL certificate (domain/hosting billed at cost).</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="checkbox" name="addon" value="3 Months Priority Maintenance" data-usd="55">
+              <div class="opt-top">
+                <span class="opt-name">3 Months Priority Support</span>
+                <span class="opt-price">+$55</span>
+              </div>
+              <span class="opt-desc">Regular backups, bug fixes, security updates, and minor content edits.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- STEP 5: DELIVERY TIMELINE -->
+        <div class="calc-step">
+          <div class="calc-step-title"><span class="step-badge">5</span> Delivery Timeline</div>
+          <div class="option-grid">
+            <label class="opt-card is-selected">
+              <input type="radio" name="timeline" value="Standard Timeline" data-multiplier="1" checked>
+              <div class="opt-top">
+                <span class="opt-name">Standard Delivery</span>
+                <span class="opt-price">Standard Rate</span>
+              </div>
+              <span class="opt-desc">Balanced schedule with milestone reviews (typically 5–14 days).</span>
+            </label>
+
+            <label class="opt-card">
+              <input type="radio" name="timeline" value="Express Urgent Delivery (+25%)" data-multiplier="1.25">
+              <div class="opt-top">
+                <span class="opt-name">Express / Urgent Delivery</span>
+                <span class="opt-price">+25% Rush Fee</span>
+              </div>
+              <span class="opt-desc">Priority dedicated development to launch in half the usual time.</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: LIVE COST SUMMARY -->
+      <aside class="calc-panel summary-sticky" aria-live="polite">
+        <h2 style="font-size:1.35rem; margin-bottom:14px;">Estimated Project Cost</h2>
+
+        <div class="price-box">
+          <div style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.08em; color:#cbd5e1; margin-bottom:4px;">Total Estimate</div>
+          <div class="price-usd" id="total-usd">$129</div>
+          <div class="price-pkr" id="total-pkr">PKR 35,862</div>
+        </div>
+
+        <div class="rate-bar">
+          <label for="usd-pkr-rate">Exchange Rate (1 USD = PKR):</label>
+          <input type="number" id="usd-pkr-rate" value="278" min="100" max="1000" step="0.5">
+        </div>
+
+        <ul class="breakdown-list" id="breakdown-list"></ul>
+
+        <div class="summary-meta">
+          <span>Est. Delivery: <strong id="est-days" style="color:#fff;">4–6 Days</strong></span>
+          <span>Payment: <strong style="color:#00f0ff;">Milestone Based</strong></span>
+        </div>
+
+        <div class="calc-actions">
+          <a id="send-wa-quote" class="btn btn--wa" href="#" target="_blank" rel="noopener" style="justify-content:center; text-align:center;">
+            <span data-icon="whatsapp"></span> Send Quote on WhatsApp
+          </a>
+          <a id="send-email-quote" class="btn btn--primary" href="contact.html" style="justify-content:center; text-align:center;">
+            <span data-icon="send"></span> Book Project via Email
+          </a>
+          <button type="button" id="reset-calc" class="btn btn--ghost" style="justify-content:center;">
+            Reset Selections
+          </button>
+        </div>
+
+        <p class="calc-note">* Note: This is an instant transparent estimate. Domain &amp; third-party hosting remain 100% under your ownership. Final quote is confirmed after reviewing exact project details.</p>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const pagesSlider = document.getElementById('pages-slider');
+  const pagesCountEl = document.getElementById('pages-count');
+  const pagesCostEl = document.getElementById('pages-cost');
+  const rateInput = document.getElementById('usd-pkr-rate');
+  const totalUsdEl = document.getElementById('total-usd');
+  const totalPkrEl = document.getElementById('total-pkr');
+  const breakdownList = document.getElementById('breakdown-list');
+  const estDaysEl = document.getElementById('est-days');
+  const waBtn = document.getElementById('send-wa-quote');
+  const emailBtn = document.getElementById('send-email-quote');
+  const resetBtn = document.getElementById('reset-calc');
+
+  function syncCardStates() {
+    document.querySelectorAll('.opt-card').forEach(function (card) {
+      const input = card.querySelector('input');
+      if (input) {
+        card.classList.toggle('is-selected', input.checked);
+      }
+    });
+  }
+
+  function calculateTotal() {
+    syncCardStates();
+
+    const selectedType = document.querySelector('input[name="projectType"]:checked');
+    const baseUsd = selectedType ? Number(selectedType.dataset.usd || 0) : 99;
+    const typeName = selectedType ? selectedType.value : 'Landing Page';
+
+    const pages = Number(pagesSlider.value || 1);
+    const extraPages = Math.max(0, pages - 3);
+    const pagesUsd = extraPages * 15;
+    pagesCountEl.textContent = pages;
+    pagesCostEl.textContent = pagesUsd;
+
+    const selectedDesign = document.querySelector('input[name="designLevel"]:checked');
+    const designUsd = selectedDesign ? Number(selectedDesign.dataset.usd || 0) : 0;
+    const designName = selectedDesign ? selectedDesign.value : 'Clean Modern UI';
+
+    let addonsUsd = 0;
+    const selectedAddons = [];
+    document.querySelectorAll('input[name="addon"]:checked').forEach(function (cb) {
+      const price = Number(cb.dataset.usd || 0);
+      addonsUsd += price;
+      selectedAddons.push({ name: cb.value, usd: price });
+    });
+
+    const selectedTimeline = document.querySelector('input[name="timeline"]:checked');
+    const multiplier = selectedTimeline ? Number(selectedTimeline.dataset.multiplier || 1) : 1;
+    const timelineName = selectedTimeline ? selectedTimeline.value : 'Standard Timeline';
+
+    const subtotalUsd = baseUsd + pagesUsd + designUsd + addonsUsd;
+    const rushFeeUsd = multiplier > 1 ? Math.round(subtotalUsd * (multiplier - 1)) : 0;
+    const totalUsd = subtotalUsd + rushFeeUsd;
+
+    const rate = Math.max(1, Number(rateInput.value || 278));
+    const totalPkr = Math.round(totalUsd * rate);
+
+    totalUsdEl.textContent = '$' + totalUsd.toLocaleString('en-US');
+    totalPkrEl.textContent = 'PKR ' + totalPkr.toLocaleString('en-US');
+
+    // Estimate delivery days
+    let baseDays = 3 + Math.ceil(pages / 4) + selectedAddons.length;
+    if (baseUsd >= 399) baseDays += 4;
+    if (baseUsd >= 699) baseDays += 6;
+    if (multiplier > 1) baseDays = Math.max(2, Math.ceil(baseDays * 0.6));
+    estDaysEl.textContent = baseDays + '–' + (baseDays + 2) + ' Days';
+
+    // Render breakdown list
+    let itemsHtml = '<li><span>' + typeName + '</span><span>$' + baseUsd + '</span></li>';
+    itemsHtml += '<li><span>Pages (' + pages + ' total)</span><span>' + (pagesUsd > 0 ? '+$' + pagesUsd : 'Included') + '</span></li>';
+    if (designUsd > 0) {
+      itemsHtml += '<li><span>' + designName + '</span><span>+$' + designUsd + '</span></li>';
+    }
+    selectedAddons.forEach(function (a) {
+      itemsHtml += '<li><span>' + a.name + '</span><span>+$' + a.usd + '</span></li>';
+    });
+    if (rushFeeUsd > 0) {
+      itemsHtml += '<li><span>Express Delivery (+25%)</span><span>+$' + rushFeeUsd + '</span></li>';
+    }
+    breakdownList.innerHTML = itemsHtml;
+
+    // Build WhatsApp message
+    const addonSummary = selectedAddons.length ? selectedAddons.map(function (a) { return a.name; }).join(', ') : 'None';
+    const quoteText =
+      'Hi Rehmat Developers! I generated a project estimate on your website:
+' +
+      '• Project Type: ' + typeName + '
+' +
+      '• Pages: ' + pages + '
+' +
+      '• Design: ' + designName + '
+' +
+      '• Add-ons: ' + addonSummary + '
+' +
+      '• Timeline: ' + timelineName + '
+' +
+      '• Estimated Cost: $' + totalUsd.toLocaleString('en-US') + ' (PKR ' + totalPkr.toLocaleString('en-US') + ')';
+
+    waBtn.href = 'https://wa.me/923284461097?text=' + encodeURIComponent(quoteText);
+    emailBtn.href = 'contact.html?quote=' + encodeURIComponent(quoteText);
+  }
+
+  document.querySelectorAll('.calc-panel input').forEach(function (inp) {
+    inp.addEventListener('change', calculateTotal);
+    inp.addEventListener('input', calculateTotal);
+  });
+  rateInput.addEventListener('input', calculateTotal);
+
+  resetBtn.addEventListener('click', function () {
+    document.querySelector('input[name="projectType"][data-usd="99"]').checked = true;
+    pagesSlider.value = 5;
+    document.querySelector('input[name="designLevel"][data-usd="0"]').checked = true;
+    document.querySelectorAll('input[name="addon"]').forEach(function (cb) { cb.checked = false; });
+    document.querySelector('input[name="timeline"][data-multiplier="1"]').checked = true;
+    calculateTotal();
+  });
+
+  calculateTotal();
+});
+</script>
+</body>
+</html>
+Searching the web
