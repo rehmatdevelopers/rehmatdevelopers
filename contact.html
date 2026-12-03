@@ -329,7 +329,8 @@
       applyCalculatorQuote(savedQuote);
     }
 
-    if (clearQuoteBtn) {
+    if (clearQuoteBtn && !clearQuoteBtn.dataset.bound) {
+      clearQuoteBtn.dataset.bound = '1';
       clearQuoteBtn.addEventListener('click', function () {
         attachedQuote = '';
         if (quoteHidden) quoteHidden.value = 'No calculator estimate attached';
@@ -339,6 +340,9 @@
         if (messageBox) messageBox.value = '';
       });
     }
+
+    if (form.dataset.listenerAttached === '1') return;
+    form.dataset.listenerAttached = '1';
 
     let clickedVia = 'email';
     form.querySelectorAll('button[type="submit"][data-via]').forEach(function (btn) {
@@ -418,12 +422,13 @@
           form.reset();
           attachedQuote = '';
           if (quoteBanner) quoteBanner.classList.remove('is-visible');
+          if (calcPromptBar) calcPromptBar.style.display = 'flex';
           try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
         } else {
-          showStatus('error', data.message || 'Please check rehmat.developers022@gmail.com and click "Activate Form" from FormSubmit.');
+          showStatus('error', (data.message || 'FormSubmit rejected request') + ' (Status ' + res.status + '). Check inbox/Spam to activate form.');
         }
       } catch (err) {
-        showStatus('error', 'Could not send email automatically. Please click "Send on WhatsApp" next to it.');
+        showStatus('error', 'Request blocked or network error: ' + (err && err.message ? err.message : 'Check ad-blocker / connection.'));
       } finally {
         submitBtns.forEach(function (b) { b.disabled = false; });
       }
@@ -435,7 +440,6 @@
   } else {
     initContactAndQuote();
   }
-  window.addEventListener('load', initContactAndQuote);
 })();
 </script>
 </body>
