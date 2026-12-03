@@ -262,13 +262,11 @@
 <script src="assets/js/components.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script>
+<script>
 (function () {
-  if (window.emailjs) {
-    emailjs.init({ publicKey: 'Ac-PIQsj6Xb3CE205' });
-  }
+  const WORKER_URL = 'https://rehmat-contact-api.rehmat-developers022.workers.dev/';
 
-  function cleanTextForEmail(str) {
+  function cleanText(str) {
     return (str || '').replace(/•/g, '-').trim();
   }
 
@@ -285,25 +283,21 @@
     const directWaBtn = document.getElementById('direct-wa-btn');
 
     if (!form || !alertBox) return;
-
     let attachedQuote = '';
 
-    function applyCalculatorQuote(rawQuote) {
-      if (!rawQuote || !rawQuote.trim()) return;
-      attachedQuote = cleanTextForEmail(rawQuote);
-
+    function applyQuote(raw) {
+      if (!raw || !raw.trim()) return;
+      attachedQuote = cleanText(raw);
       if (quotePreview) quotePreview.textContent = attachedQuote;
       if (quoteHidden) quoteHidden.value = attachedQuote;
       if (quoteBanner) quoteBanner.classList.add('is-visible');
       if (calcPromptBar) calcPromptBar.style.display = 'none';
 
-      const typeMatch = attachedQuote.match(/Project Type:\s*(.+)/i);
-      if (typeMatch && typeMatch[1] && serviceSelect) {
-        const targetType = typeMatch[1].trim().toLowerCase();
+      const m = attachedQuote.match(/Project Type:\s*(.+)/i);
+      if (m && m[1] && serviceSelect) {
+        const target = m[1].trim().toLowerCase();
         for (let i = 0; i < serviceSelect.options.length; i++) {
-          const optVal = serviceSelect.options[i].value.toLowerCase();
-          const optTxt = serviceSelect.options[i].text.toLowerCase();
-          if (optVal === targetType || optTxt.includes(targetType)) {
+          if (serviceSelect.options[i].value.toLowerCase() === target || serviceSelect.options[i].text.toLowerCase().includes(target)) {
             serviceSelect.selectedIndex = i;
             break;
           }
@@ -311,10 +305,9 @@
       }
 
       if (messageBox && !messageBox.value.includes(attachedQuote)) {
-        const prefix = 'Please review my project details and calculated estimate:\n\n';
         messageBox.value = messageBox.value.trim()
           ? messageBox.value.trim() + '\n\n' + attachedQuote
-          : prefix + attachedQuote;
+          : 'Please review my project details and calculated estimate:\n\n' + attachedQuote;
       }
 
       if (directWaBtn) {
@@ -322,16 +315,15 @@
       }
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const urlQuote = params.get('quote');
+    const urlQuote = new URLSearchParams(window.location.search).get('quote');
     let savedQuote = '';
     try { savedQuote = localStorage.getItem('rd_latest_quote') || ''; } catch (e) {}
 
     if (urlQuote && urlQuote.trim()) {
-      applyCalculatorQuote(urlQuote);
-      try { localStorage.setItem('rd_latest_quote', cleanTextForEmail(urlQuote)); } catch (e) {}
+      applyQuote(urlQuote);
+      try { localStorage.setItem('rd_latest_quote', cleanText(urlQuote)); } catch (e) {}
     } else if (savedQuote && savedQuote.trim()) {
-      applyCalculatorQuote(savedQuote);
+      applyQuote(savedQuote);
     }
 
     if (clearQuoteBtn && !clearQuoteBtn.dataset.bound) {
@@ -370,7 +362,7 @@
       const emailVal = (document.getElementById('email')?.value || '').trim();
       const phoneVal = (document.getElementById('phone')?.value || '').trim();
       const serviceVal = (serviceSelect?.value || '').trim();
-      const msgVal = cleanTextForEmail(messageBox?.value || '');
+      const msgVal = cleanText(messageBox?.value || '');
 
       if (nameVal.length < 2 || !emailVal.includes('@') || !serviceVal || msgVal.length < 10) {
         showStatus('error', 'Please fill your name, valid email, service type, and project details (at least 10 characters).');
@@ -402,24 +394,32 @@
       showStatus('info', 'Sending your inquiry to rehmat.developers022@gmail.com...');
 
       try {
-        await emailjs.send('service_03sanjj', 'template_n6q8wv5', {
-          to_email: 'rehmat.developers022@gmail.com',
-          from_name: nameVal,
-          reply_to: emailVal,
-          phone: phoneVal || 'Not provided',
-          service: serviceVal,
-          calculated_estimate: attachedQuote || 'None',
-          message: fullDetails
+        const res = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: nameVal,
+            email: emailVal,
+            phone: phoneVal || 'Not provided',
+            service: serviceVal,
+            calculated_estimate: attachedQuote || 'None',
+            message: fullDetails
+          })
         });
 
-        showStatus('success', 'Email sent successfully! We will reply within 24 hours.');
-        form.reset();
-        attachedQuote = '';
-        if (quoteBanner) quoteBanner.classList.remove('is-visible');
-        if (calcPromptBar) calcPromptBar.style.display = 'flex';
-        try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          showStatus('success', 'Email sent successfully! We will reply within 24 hours.');
+          form.reset();
+          attachedQuote = '';
+          if (quoteBanner) quoteBanner.classList.remove('is-visible');
+          if (calcPromptBar) calcPromptBar.style.display = 'flex';
+          try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
+        } else {
+          showStatus('error', data.error || 'Could not send email via Worker.');
+        }
       } catch (err) {
-        showStatus('error', 'Email failed: ' + (err && err.text ? err.text : 'Check EmailJS IDs or use WhatsApp button.'));
+        showStatus('error', 'Network error calling Cloudflare Worker. Check your WORKER_URL.');
       } finally {
         submitBtns.forEach(function (b) { b.disabled = false; });
       }
