@@ -261,18 +261,21 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/components.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 (function () {
-  const WORKER_URL = 'https://script.google.com/macros/s/AKfycbz1vjWcN1BPq5wnicFq7RtcqHB2U5cVaoc4kXN3glW0d3Mt5N9iZxJKQ5qK8cG5vSo/exec';
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz1vjWcN1BPq5wnicFq7RtcqHB2U5cVaoc4kXN3glW0d3Mt5N9iZxJKQ5qK8cG5vSo/exec';
+  const WHATSAPP_NUMBER = '923284461097';
 
-  function cleanText(str) {
-    return (str || '').replace(/•/g, '-').trim();
+  function normalizeText(str) {
+    return String(str || '').replace(/•/g, '-').trim();
   }
 
-  function initContactAndQuote() {
+  function initContactPage() {
     const form = document.getElementById('contact-form');
     const alertBox = form ? form.querySelector('.alert') : null;
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const phoneInput = document.getElementById('phone');
     const serviceSelect = document.getElementById('service');
     const messageBox = document.getElementById('message');
     const quoteBanner = document.getElementById('quote-banner');
@@ -283,49 +286,74 @@
     const directWaBtn = document.getElementById('direct-wa-btn');
 
     if (!form || !alertBox) return;
-    let attachedQuote = '';
 
-    function applyQuote(raw) {
-      if (!raw || !raw.trim()) return;
-      attachedQuote = cleanText(raw);
+    let attachedQuote = '';
+    let clickedVia = 'email';
+
+    function showAlert(type, text) {
+      alertBox.textContent = text;
+      alertBox.className = 'alert is-open alert--' + type;
+      alertBox.style.display = 'block';
+    }
+
+    function syncServiceDropdown(quoteText) {
+      if (!serviceSelect || !quoteText) return;
+      const match = quoteText.match(/Project Type:\s*(.+)/i);
+      if (!match || !match[1]) return;
+
+      const target = match[1].trim().toLowerCase();
+      for (let i = 0; i < serviceSelect.options.length; i++) {
+        const optVal = serviceSelect.options[i].value.toLowerCase();
+        const optText = serviceSelect.options[i].text.toLowerCase();
+        if (optVal === target || optText.includes(target)) {
+          serviceSelect.selectedIndex = i;
+          break;
+        }
+      }
+    }
+
+    function applyQuote(rawQuote) {
+      const cleaned = normalizeText(rawQuote);
+      if (!cleaned) return;
+
+      attachedQuote = cleaned;
       if (quotePreview) quotePreview.textContent = attachedQuote;
       if (quoteHidden) quoteHidden.value = attachedQuote;
       if (quoteBanner) quoteBanner.classList.add('is-visible');
       if (calcPromptBar) calcPromptBar.style.display = 'none';
 
-      const m = attachedQuote.match(/Project Type:\s*(.+)/i);
-      if (m && m[1] && serviceSelect) {
-        const target = m[1].trim().toLowerCase();
-        for (let i = 0; i < serviceSelect.options.length; i++) {
-          if (serviceSelect.options[i].value.toLowerCase() === target || serviceSelect.options[i].text.toLowerCase().includes(target)) {
-            serviceSelect.selectedIndex = i;
-            break;
-          }
-        }
-      }
+      syncServiceDropdown(attachedQuote);
 
       if (messageBox && !messageBox.value.includes(attachedQuote)) {
+        const intro = 'Please review my project requirements and estimated cost:\n\n';
         messageBox.value = messageBox.value.trim()
           ? messageBox.value.trim() + '\n\n' + attachedQuote
-          : 'Please review my project details and calculated estimate:\n\n' + attachedQuote;
+          : intro + attachedQuote;
       }
 
       if (directWaBtn) {
-        directWaBtn.href = 'https://wa.me/923284461097?text=' + encodeURIComponent(attachedQuote);
+        directWaBtn.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(attachedQuote);
       }
     }
 
-    const urlQuote = new URLSearchParams(window.location.search).get('quote');
+    // Load quote from URL (?quote=...) first, then fallback to localStorage
+    const params = new URLSearchParams(window.location.search);
+    const urlQuote = params.get('quote');
     let savedQuote = '';
-    try { savedQuote = localStorage.getItem('rd_latest_quote') || ''; } catch (e) {}
+    try {
+      savedQuote = localStorage.getItem('rd_latest_quote') || '';
+    } catch (e) {}
 
     if (urlQuote && urlQuote.trim()) {
       applyQuote(urlQuote);
-      try { localStorage.setItem('rd_latest_quote', cleanText(urlQuote)); } catch (e) {}
+      try {
+        localStorage.setItem('rd_latest_quote', normalizeText(urlQuote));
+      } catch (e) {}
     } else if (savedQuote && savedQuote.trim()) {
       applyQuote(savedQuote);
     }
 
+    // Clear attached quote button
     if (clearQuoteBtn && !clearQuoteBtn.dataset.bound) {
       clearQuoteBtn.dataset.bound = '1';
       clearQuoteBtn.addEventListener('click', function () {
@@ -333,39 +361,34 @@
         if (quoteHidden) quoteHidden.value = 'No calculator estimate attached';
         if (quoteBanner) quoteBanner.classList.remove('is-visible');
         if (calcPromptBar) calcPromptBar.style.display = 'flex';
-        try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
+        try {
+          localStorage.removeItem('rd_latest_quote');
+        } catch (e) {}
         if (messageBox) messageBox.value = '';
       });
     }
 
-    if (form.dataset.listenerAttached === '1') return;
-    form.dataset.listenerAttached = '1';
+    if (form.dataset.rdBound === '1') return;
+    form.dataset.rdBound = '1';
 
-    let clickedVia = 'email';
     form.querySelectorAll('button[type="submit"][data-via]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         clickedVia = btn.getAttribute('data-via') || 'email';
       });
     });
 
-    function showStatus(type, text) {
-      alertBox.textContent = text;
-      alertBox.className = 'alert is-open alert--' + type;
-      alertBox.style.display = 'block';
-    }
-
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
 
-      const nameVal = (document.getElementById('name')?.value || '').trim();
-      const emailVal = (document.getElementById('email')?.value || '').trim();
-      const phoneVal = (document.getElementById('phone')?.value || '').trim();
-      const serviceVal = (serviceSelect?.value || '').trim();
-      const msgVal = cleanText(messageBox?.value || '');
+      const nameVal = (nameInput ? nameInput.value : '').trim();
+      const emailVal = (emailInput ? emailInput.value : '').trim();
+      const phoneVal = (phoneInput ? phoneInput.value : '').trim();
+      const serviceVal = (serviceSelect ? serviceSelect.value : '').trim();
+      const msgVal = normalizeText(messageBox ? messageBox.value : '');
 
-      if (nameVal.length < 2 || !emailVal.includes('@') || !serviceVal || msgVal.length < 10) {
-        showStatus('error', 'Please fill your name, valid email, service type, and project details (at least 10 characters).');
+      if (nameVal.length < 2 || !emailVal.includes('@') || !serviceVal || msgVal.length < 5) {
+        showAlert('error', 'Please enter your name, a valid email address, project/service type, and project details.');
         return;
       }
 
@@ -373,8 +396,9 @@
         ? msgVal + '\n\n--- Calculator Estimate ---\n' + attachedQuote
         : msgVal;
 
+      // 1. WhatsApp share flow
       if (clickedVia === 'wa') {
-        const waText = [
+        const waMessage = [
           'Hi Rehmat Developers! New Project Inquiry:',
           '- Name: ' + nameVal,
           '- Email: ' + emailVal,
@@ -384,52 +408,69 @@
           fullDetails
         ].join('\n');
 
-        window.open('https://wa.me/923284461097?text=' + encodeURIComponent(waText), '_blank', 'noopener');
-        showStatus('success', 'WhatsApp opened with your details and cost estimate!');
+        window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waMessage), '_blank', 'noopener');
+        showAlert('success', 'WhatsApp opened with your complete project details and cost estimate.');
         return;
       }
 
-      const submitBtns = form.querySelectorAll('button[type="submit"]');
-      submitBtns.forEach(function (b) { b.disabled = true; });
-      showStatus('info', 'Sending your inquiry to rehmat.developers022@gmail.com...');
+      // 2. Email send flow via Google Apps Script (text/plain avoids CORS preflight)
+      const submitButtons = form.querySelectorAll('button[type="submit"]');
+      submitButtons.forEach(function (btn) {
+        btn.disabled = true;
+      });
+      showAlert('info', 'Sending your inquiry and estimate to rehmat.developers022@gmail.com...');
+
+      const payload = {
+        name: nameVal,
+        email: emailVal,
+        phone: phoneVal || 'Not provided',
+        service: serviceVal,
+        calculated_estimate: attachedQuote || 'None',
+        message: fullDetails
+      };
 
       try {
-        const res = await fetch(WORKER_URL, {
+        const response = await fetch(APPS_SCRIPT_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: nameVal,
-            email: emailVal,
-            phone: phoneVal || 'Not provided',
-            service: serviceVal,
-            calculated_estimate: attachedQuote || 'None',
-            message: fullDetails
-          })
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
         });
 
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          showStatus('success', 'Email sent successfully! We will reply within 24 hours.');
+        let result = null;
+        try {
+          result = await response.json();
+        } catch (parseErr) {
+          result = null;
+        }
+
+        if (response.ok && (!result || result.ok !== false)) {
+          showAlert('success', 'Inquiry and estimate sent successfully! We will reply within 24 hours.');
           form.reset();
           attachedQuote = '';
+          if (quoteHidden) quoteHidden.value = 'No calculator estimate attached';
           if (quoteBanner) quoteBanner.classList.remove('is-visible');
           if (calcPromptBar) calcPromptBar.style.display = 'flex';
-          try { localStorage.removeItem('rd_latest_quote'); } catch (e) {}
+          try {
+            localStorage.removeItem('rd_latest_quote');
+          } catch (e) {}
         } else {
-          showStatus('error', data.error || 'Could not send email via Worker.');
+          showAlert('error', (result && result.error) || 'Could not send email. Check Apps Script deployment access ("Anyone").');
         }
       } catch (err) {
-        showStatus('error', 'Network error calling Cloudflare Worker. Check your WORKER_URL.');
+        showAlert('error', 'Request error: ' + (err && err.message ? err.message : 'Check network or Apps Script URL.'));
       } finally {
-        submitBtns.forEach(function (b) { b.disabled = false; });
+        submitButtons.forEach(function (btn) {
+          btn.disabled = false;
+        });
       }
     });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initContactAndQuote);
+    document.addEventListener('DOMContentLoaded', initContactPage);
   } else {
-    initContactAndQuote();
+    initContactPage();
   }
 })();
 </script>
